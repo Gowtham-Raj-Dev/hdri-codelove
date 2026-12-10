@@ -25,52 +25,57 @@ export function HeroOpticalLab({ totalCount }: { totalCount: number }) {
   const current = presets[idx] ?? presets[0];
 
   return (
-    <section className="relative border-b border-zinc-800 bg-[radial-gradient(ellipse_at_top,_rgba(245,158,11,0.12),_transparent_55%),#09090b]">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6">
+    <section className="relative overflow-hidden border-b border-zinc-800/80 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,_rgba(245,158,11,0.16),_transparent_60%),#09090b]">
+      <div aria-hidden="true" className="stage-grid pointer-events-none absolute inset-0" />
+      <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14">
         {/* Centered Cinema Stage Headline Strip */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>CC0 1.0 Public Domain · {totalCount} 32-Bit Radiance Environments</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/[0.08] px-3.5 py-1.5 text-[11px] font-semibold text-amber-300 sm:text-xs">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span>CC0 Public Domain · {totalCount} 32-bit radiance maps</span>
           </div>
 
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-zinc-50 sm:text-5xl">
-            Photorealistic <span className="text-amber-400">HDRI Skies</span> &amp; Live WebGL Light Stage
+          <h1 className="mt-5 text-[2rem] font-bold text-zinc-50 sm:text-5xl lg:text-[3.5rem]">
+            Photorealistic{" "}
+            <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">
+              HDRI skies
+            </span>{" "}
+            &amp; a live WebGL light stage
           </h1>
 
-          <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-zinc-400 sm:text-sm">
-            Test reflections on calibrated Chrome, Glass &amp; Clearcoat probes or upload your own `.GLB` mesh, scrub sun azimuth &amp; exposure, and export `.HDR`, 4K PNG, or 6-face Cubemap ZIPs.
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+            Test reflections on calibrated chrome, glass &amp; clearcoat probes, or drop in your own <code className="rounded bg-zinc-800/80 px-1 py-0.5 font-mono text-[0.85em] text-zinc-200">.glb</code> mesh. Scrub sun angle and exposure, then export <code className="rounded bg-zinc-800/80 px-1 py-0.5 font-mono text-[0.85em] text-zinc-200">.hdr</code>, 4K PNG or cubemap ZIPs.
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center">
             <a
               href="#explorer"
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-amber-300 sm:text-sm"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-zinc-950 shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:bg-amber-300"
             >
-              Explore {totalCount} Environments
+              Explore {totalCount} environments
               <ArrowRight className="h-4 w-4" />
             </a>
             <Link
               href="/studio/"
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-zinc-100 transition hover:border-sky-400 sm:text-sm"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-900/80 px-6 py-3 text-sm font-semibold text-zinc-100 transition hover:-translate-y-0.5 hover:border-zinc-500"
             >
               <Sliders className="h-4 w-4 text-sky-400" />
-              Build Custom Rig
+              Build a custom rig
             </Link>
           </div>
         </div>
 
         {/* Switcher Ribbon Above Full-Width Cinema Stage */}
-        <div className="mt-7 flex items-center gap-1.5 overflow-x-auto pb-2 sm:justify-center">
+        <div className="scroll-thin -mx-4 mt-10 flex items-center gap-1.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:justify-center sm:px-0">
           {presets.map((p, i) => (
             <button
               key={p.slug}
               type="button"
               onClick={() => setIdx(i)}
-              className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
                 i === idx
                   ? "bg-amber-400 text-zinc-950 shadow-lg shadow-amber-500/20"
-                  : "border border-zinc-800 bg-zinc-900/90 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                  : "border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-600 hover:text-white"
               }`}
             >
               {p.name}

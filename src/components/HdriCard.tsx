@@ -64,9 +64,9 @@ export function HdriCard({
     <Link
       ref={cardRef}
       href={`/hdri/${spec.slug}/`}
-      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/75 transition hover:border-amber-400/70 hover:bg-zinc-900"
+      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/60 transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/60 hover:bg-zinc-900 hover:shadow-xl hover:shadow-black/40"
     >
-      <div className="relative h-32 w-full overflow-hidden bg-zinc-950 sm:h-40">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-950">
         {!media ? (
           <div className="h-full w-full animate-pulse bg-zinc-900" />
         ) : view === "sphere" ? (
@@ -101,23 +101,23 @@ export function HdriCard({
         )}
 
         <div className="absolute left-2 top-2 flex gap-1">
-          <span className="rounded-md border border-zinc-700/80 bg-zinc-950/90 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-amber-400">
+          <span className="rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300 backdrop-blur-sm">
             {spec.evRange} EV
           </span>
-          <span className="rounded-md border border-zinc-700/80 bg-zinc-950/90 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-sky-400">
+          <span className="hidden rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sky-300 backdrop-blur-sm min-[420px]:inline">
             {spec.kelvin}K
           </span>
         </div>
       </div>
 
-      <div className="p-3">
+      <div className="px-3 pb-3 pt-2.5 sm:px-3.5">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="truncate text-xs font-bold text-zinc-100 group-hover:text-amber-300 sm:text-sm">
+          <h3 className="truncate text-[13px] font-semibold text-zinc-100 group-hover:text-amber-300 sm:text-sm">
             {spec.name}
           </h3>
-          <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-500 group-hover:text-amber-400" />
+          <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-600 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-400" />
         </div>
-        <p className="mt-1 truncate font-mono text-[10px] text-zinc-500">
+        <p className="mt-1 truncate text-[11px] text-zinc-500">
           {spec.categoryLabel} · {spec.contrastLabel}
         </p>
       </div>

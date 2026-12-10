@@ -343,7 +343,7 @@ export function HdriViewport3D({
           <span className="rounded-lg border border-zinc-700/80 bg-zinc-950/85 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-400">
             {spec.name}
           </span>
-          <span className="rounded-lg border border-zinc-700/80 bg-zinc-950/85 px-2 py-1 font-mono text-[10.5px] font-bold text-sky-400">
+          <span className="hidden rounded-lg border border-zinc-700/80 bg-zinc-950/85 px-2 py-1 font-mono text-[10.5px] font-bold text-sky-400 sm:inline">
             {spec.kelvin}K · {spec.evRange} EV
           </span>
           {customModelName && (
@@ -354,7 +354,7 @@ export function HdriViewport3D({
         </div>
 
         {/* Equirectangular PiP Minimap */}
-        <div className="absolute right-4 top-4 flex flex-col items-end gap-1.5">
+        <div className="absolute right-4 top-4 hidden flex-col items-end gap-1.5 sm:flex">
           <button
             type="button"
             onClick={() => setShowPip((v) => !v)}
@@ -395,9 +395,9 @@ export function HdriViewport3D({
 
           <div className="grid grid-cols-3 gap-3 lg:col-span-5">
             <div>
-              <div className="flex justify-between font-mono text-[10px] font-semibold text-zinc-400">
+              <div className="flex justify-between gap-1 whitespace-nowrap font-mono text-[10px] font-semibold text-zinc-400">
                 <span>Exposure</span>
-                <span className="text-amber-400">{exposure >= 0 ? `+${exposure.toFixed(1)} EV` : `${exposure.toFixed(1)} EV`}</span>
+                <span className="text-amber-400">{exposure >= 0 ? `+${exposure.toFixed(1)}` : exposure.toFixed(1)}</span>
               </div>
               <input
                 type="range"
@@ -411,7 +411,7 @@ export function HdriViewport3D({
             </div>
 
             <div>
-              <div className="flex justify-between font-mono text-[10px] font-semibold text-zinc-400">
+              <div className="flex justify-between gap-1 whitespace-nowrap font-mono text-[10px] font-semibold text-zinc-400">
                 <span>Sun Pan</span>
                 <span className="text-sky-400">{Math.round(azShift * 360)}°</span>
               </div>
@@ -427,7 +427,7 @@ export function HdriViewport3D({
             </div>
 
             <div>
-              <div className="flex justify-between font-mono text-[10px] font-semibold text-zinc-400">
+              <div className="flex justify-between gap-1 whitespace-nowrap font-mono text-[10px] font-semibold text-zinc-400">
                 <span>Blur</span>
                 <span className="text-zinc-200">{Math.round(bgBlur * 100)}%</span>
               </div>

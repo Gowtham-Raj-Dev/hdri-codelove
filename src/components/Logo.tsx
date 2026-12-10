@@ -30,7 +30,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       </span>
       {!compact && (
         <span className="flex flex-col leading-none">
-          <span className="text-[15px] font-extrabold tracking-tight text-zinc-50">
+          <span className="font-heading text-[15px] font-bold tracking-tight text-zinc-50">
             HDRI <span className="text-amber-400">Studio</span>
           </span>
           <span className="mt-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-zinc-400">

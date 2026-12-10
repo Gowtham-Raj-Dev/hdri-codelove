@@ -16,21 +16,21 @@ export default function HomePage() {
 
       {/* Category Directory */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
-          <h2 className="text-xl font-extrabold text-zinc-50">Lighting Rig Categories</h2>
-          <p className="mt-1 text-xs text-zinc-400">
+        <div className="rounded-3xl border border-zinc-800/80 bg-zinc-900/40 p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-zinc-50 sm:text-2xl">Lighting rig categories</h2>
+          <p className="mt-1.5 text-sm text-zinc-400">
             Jump directly to calibrated 32-bit studio softboxes, natural skies, sunset horizons, or neon reflections.
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
             {HDRI_CATEGORIES.map((cat) => (
               <Link
                 key={cat.slug}
                 href={`/category/${cat.slug}/`}
-                className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5 transition hover:border-amber-400/60"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-950/60 px-4 py-3.5 transition hover:-translate-y-0.5 hover:border-amber-400/50 hover:bg-zinc-900"
               >
-                <span className="text-xs font-bold text-zinc-100">{cat.label}</span>
-                <span className="mt-1 font-mono text-[11px] font-semibold text-amber-400">
-                  {cat.count} HDRIs
+                <span className="text-sm font-semibold text-zinc-100 group-hover:text-amber-300">{cat.label}</span>
+                <span className="shrink-0 rounded-full bg-zinc-800/80 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
+                  {cat.count}
                 </span>
               </Link>
             ))}
@@ -40,24 +40,24 @@ export default function HomePage() {
 
       {/* Sister 3D Ecosystem Cross-Link */}
       <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-amber-400/30 bg-zinc-900 p-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-6 rounded-3xl border border-amber-400/20 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.14),_transparent_60%),#111113] p-6 sm:p-8 md:flex-row md:items-center">
           <div>
             <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-amber-400">
               Complete 3D Pipeline
             </span>
-            <h2 className="mt-1 text-lg font-extrabold text-white">Pair HDRIs with Free PBR Textures &amp; 3D Models</h2>
-            <p className="mt-1 text-xs text-zinc-400">
-              Combine these lighting skies with 1,080+ seamless CC0 PBR materials, downloadable `.GLB` 3D assets, and 3,200+ UI vector icons.
+            <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">Pair HDRIs with free PBR textures &amp; 3D models</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
+              Combine these skies with 1,080+ seamless CC0 PBR materials, downloadable .glb 3D assets and 4,100+ UI vector icons.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <a href="https://pbr-textures.codelove.in" target="_blank" rel="noopener noreferrer" className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-300">
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <a href="https://pbr-textures.codelove.in" target="_blank" rel="noopener noreferrer" className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-zinc-950 hover:bg-amber-300">
               PBR Textures
             </a>
-            <a href="https://models.codelove.in" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2 text-xs font-semibold text-zinc-200 hover:border-amber-400/50">
+            <a href="https://models.codelove.in" target="_blank" rel="noopener noreferrer" className="rounded-full border border-zinc-700 bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-zinc-200 hover:border-amber-400/50">
               3D Models
             </a>
-            <a href="https://icons.codelove.in" target="_blank" rel="noopener noreferrer" className="rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2 text-xs font-semibold text-zinc-200 hover:border-sky-400/50">
+            <a href="https://icons.codelove.in" target="_blank" rel="noopener noreferrer" className="rounded-full border border-zinc-700 bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-zinc-200 hover:border-sky-400/50">
               Vector Icons
             </a>
           </div>
