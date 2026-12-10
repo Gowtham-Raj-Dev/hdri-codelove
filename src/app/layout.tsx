@@ -9,10 +9,15 @@ import { ADSENSE_CLIENT } from "@/lib/adsense";
 import { asset } from "@/lib/asset";
 import { siteJsonLd } from "@/lib/seo";
 import { GA_ID, OG_IMAGE, SITE } from "@/lib/site";
+import { JetBrains_Mono, Manrope, Sora } from "next/font/google";
+
+const fontBody = Manrope({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const fontDisplay = Sora({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"], display: "swap" });
+const fontCode = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
 
 export const viewport: Viewport = { themeColor: "#09090b" };
 
-const TITLE = "HDRI Studio: 640+ Free CC0 3D HDRI Skies & Studio Light Composer";
+const TITLE = "640+ Free CC0 HDRI Skies & 3D Light Studio | HDRI Studio";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -56,9 +61,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${fontBody.variable} ${fontDisplay.variable} ${fontCode.variable}`}>
       <body className="flex min-h-screen flex-col bg-zinc-950 text-zinc-50">
         <JsonLd data={siteJsonLd()} />
+        <Script src="https://admin.codelove.in/t.js" strategy="afterInteractive" />
         {ADSENSE_CLIENT && <AdSenseScript client={ADSENSE_CLIENT} />}
         {GA_ID && (
           <>
