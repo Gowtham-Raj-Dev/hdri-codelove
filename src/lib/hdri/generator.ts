@@ -26,14 +26,14 @@ function smoothNoise(x: number, y: number, seed: number) {
 
 function fbm(x: number, y: number, seed: number) {
   let v = 0;
-  let amp = 0.5;
+  let amp = 0.52;
   let fx = x;
   let fy = y;
-  for (let i = 0; i < 3; i++) {
-    v += amp * smoothNoise(fx, fy, seed + i * 19);
-    fx *= 2.04;
-    fy *= 2.04;
-    amp *= 0.5;
+  for (let i = 0; i < 4; i++) {
+    v += amp * smoothNoise(fx, fy, seed + i * 23);
+    fx *= 2.08;
+    fy *= 2.08;
+    amp *= 0.48;
   }
   return v;
 }
@@ -62,27 +62,37 @@ function samplePanel(p: LightPanelSpec, u: number, v: number): number {
 
   if (p.shape === "disc") {
     const dist = Math.hypot(du / Math.max(0.005, hw), dv / Math.max(0.005, hh));
-    if (dist <= 1) return 1;
-    const fall = Math.max(0, 1 - (dist - 1) / Math.max(0.04, p.softness));
-    return fall * fall;
+    if (dist <= 1) {
+      // Realistic center-hot diffuser scrim dome falloff
+      return 1.15 - dist * dist * 0.32;
+    }
+    const fall = Math.max(0, 1 - (dist - 1) / Math.max(0.05, p.softness));
+    return fall * fall * 0.8;
   }
 
   if (p.shape === "ring") {
     const dist = Math.hypot(du / Math.max(0.005, hw), dv / Math.max(0.005, hh));
     const ringBand = Math.abs(dist - 0.78);
-    const thick = 0.2 + p.softness * 0.15;
-    if (ringBand < thick) return 1 - (ringBand / thick) * 0.35;
+    const thick = 0.19 + p.softness * 0.14;
+    if (ringBand < thick) return 1.1 - (ringBand / thick) * 0.45;
     return 0;
   }
 
-  // rect or strip softbox with smooth feathered edge
+  // Softbox / window / strip with subtle structural frame & hot inner core
+  const nx = Math.abs(du) / Math.max(0.005, hw);
+  const ny = Math.abs(dv) / Math.max(0.005, hh);
+  if (nx <= 1 && ny <= 1) {
+    const centerGlow = 1.12 - 0.25 * (nx * nx * 0.5 + ny * ny * 0.5);
+    // Subtle dark mullion divider for architectural large windows
+    if (p.width > 0.19 && Math.abs(du) < 0.004) return 0.18;
+    return centerGlow;
+  }
   const ax = Math.max(0, Math.abs(du) - hw);
   const ay = Math.max(0, Math.abs(dv) - hh);
   const edge = Math.hypot(ax, ay);
-  if (edge === 0) return 1;
-  const feather = Math.max(0.006, p.softness * 0.08);
+  const feather = Math.max(0.008, p.softness * 0.09);
   const t = Math.max(0, 1 - edge / feather);
-  return t * t;
+  return t * t * 0.75;
 }
 
 export interface HdriRenderOverrides {
@@ -92,7 +102,7 @@ export interface HdriRenderOverrides {
 }
 
 /**
- * Generates floating-point RGBA equirectangular HDR radiance data (Three.js FloatType compatible).
+ * Generates photorealistic floating-point RGBA equirectangular HDR radiance data.
  */
 export function renderEquirectangularFloat(
   spec: HdriSpec,
@@ -106,6 +116,12 @@ export function renderEquirectangularFloat(
   const sunV = overrides?.sunElevation ?? spec.sunV;
   const gain = Math.pow(2, overrides?.exposureBoost ?? 0);
 
+  const isIndoorRoom =
+    spec.category === "studio-softbox" ||
+    spec.category === "architectural" ||
+    spec.category === "industrial" ||
+    spec.category === "neon-night";
+
   for (let y = 0; y < height; y++) {
     const v = (y + 0.5) / height;
     const phi = v * Math.PI;
@@ -113,47 +129,83 @@ export function renderEquirectangularFloat(
 
     for (let x = 0; x < width; x++) {
       const u = (x + 0.5) / width;
+      const theta = u * Math.PI * 2;
       let r = 0;
       let g = 0;
       let b = 0;
 
       if (isSky) {
-        // v: 0 zenith -> 0.5 horizon
-        const t = Math.pow(Math.max(0, 1 - v * 2), 0.72);
-        const skyCol = mix3(spec.skyHorizon, spec.skyZenith, t);
+        const elev = Math.max(0, 1 - v * 2);
+        const skyCol = mix3(spec.skyHorizon, spec.skyZenith, Math.pow(elev, 0.68));
         r = skyCol[0];
         g = skyCol[1];
         b = skyCol[2];
 
-        // Optional atmospheric clouds on spherical coords
+        // Atmospheric Mie solar horizon scatter for outdoor & dusk skies
+        if (spec.hasSun) {
+          const sunAzDiff = Math.cos(wrapDu(u, sunU) * Math.PI * 2);
+          const horizonScat = Math.pow(Math.max(0, sunAzDiff * 0.5 + 0.5), 2.5) * Math.pow(1 - elev, 1.8) * 0.55;
+          r += spec.sunColor[0] * horizonScat;
+          g += spec.sunColor[1] * horizonScat;
+          b += spec.sunColor[2] * horizonScat;
+        }
+
+        // Spherical volumetric cloud strata
         if (spec.cloudDensity > 0.02) {
-          const theta = u * Math.PI * 2;
-          const sx = Math.cos(theta) * Math.sin(phi) * 2.2;
-          const sz = Math.sin(theta) * Math.sin(phi) * 2.2;
-          const cVal = fbm(sx + 4.1, sz + 1.7, spec.seed);
-          const mask = Math.max(0, (cVal - (0.66 - spec.cloudDensity * 0.35)) * 2.6) * (1 - v * 1.4);
-          if (mask > 0) {
-            const cBright = spec.hasSun ? 1.55 : 1.15;
-            r = r * (1 - Math.min(0.85, mask)) + spec.skyHorizon[0] * cBright * Math.min(0.85, mask);
-            g = g * (1 - Math.min(0.85, mask)) + spec.skyHorizon[1] * cBright * Math.min(0.85, mask);
-            b = b * (1 - Math.min(0.85, mask)) + spec.skyHorizon[2] * cBright * Math.min(0.85, mask);
+          const sx = Math.cos(theta) * Math.sin(phi) * 2.4;
+          const sz = Math.sin(theta) * Math.sin(phi) * 2.4;
+          const cVal = fbm(sx + 4.3, sz + 1.9, spec.seed);
+          const edgeMask = Math.max(0, (cVal - (0.64 - spec.cloudDensity * 0.34)) * 2.75) * (1 - v * 1.35);
+          if (edgeMask > 0) {
+            const m = Math.min(0.9, edgeMask);
+            const cloudLight = spec.hasSun ? 1.7 : 1.25;
+            r = r * (1 - m) + spec.skyHorizon[0] * cloudLight * m;
+            g = g * (1 - m) + spec.skyHorizon[1] * cloudLight * m;
+            b = b * (1 - m) + spec.skyHorizon[2] * cloudLight * m;
+          }
+        }
+
+        // Indoor subtle architectural structural seams / ceiling bay depth
+        if (isIndoorRoom) {
+          const colWave = 0.88 + 0.12 * Math.cos(theta * 4 + spec.seed);
+          r *= colWave;
+          g *= colWave;
+          b *= colWave;
+          if (v > 0.44) {
+            // Cyclorama horizon cove soft transition
+            const cove = (v - 0.44) / 0.06;
+            r *= 1 - cove * 0.25;
+            g *= 1 - cove * 0.25;
+            b *= 1 - cove * 0.25;
           }
         }
       } else {
-        // v: 0.5 horizon -> 1 nadir
-        const t = Math.pow(Math.min(1, (v - 0.5) * 2), 0.8);
+        // Ground / Studio floor perspective bounce
+        const t = Math.pow(Math.min(1, (v - 0.5) * 2), 0.72);
         const gnd = mix3(spec.groundHorizon, spec.groundNadir, t);
         r = gnd[0];
         g = gnd[1];
         b = gnd[2];
 
-        if (spec.gridFloor && v < 0.85) {
-          const gu = fract(u * 24);
-          const gv = fract(v * 36);
-          if (gu < 0.04 || gv < 0.05) {
-            r *= 1.35;
-            g *= 1.35;
-            b *= 1.35;
+        // Solar ground glint path
+        if (spec.hasSun) {
+          const azMatch = Math.pow(Math.max(0, Math.cos(wrapDu(u, sunU) * Math.PI * 2)), 4);
+          const bounce = azMatch * Math.exp(-(v - 0.5) * 6) * 0.65;
+          r += spec.sunColor[0] * bounce;
+          g += spec.sunColor[1] * bounce;
+          b += spec.sunColor[2] * bounce;
+        }
+
+        // Studio / Industrial / Neon perspective grid floor
+        if (spec.gridFloor && v < 0.92) {
+          const proj = 1 / Math.max(0.06, Math.tan((v - 0.5) * Math.PI));
+          const gx = Math.abs(fract(Math.cos(theta) * proj * 0.35) - 0.5);
+          const gz = Math.abs(fract(Math.sin(theta) * proj * 0.35) - 0.5);
+          if (gx < 0.035 || gz < 0.035) {
+            const fade = Math.max(0, 1 - (v - 0.5) * 2.2);
+            r += spec.skyHorizon[0] * 0.28 * fade;
+            g += spec.skyHorizon[1] * 0.28 * fade;
+            b += spec.skyHorizon[2] * 0.28 * fade;
           }
         }
       }
@@ -171,14 +223,15 @@ export function renderEquirectangularFloat(
         }
       }
 
-      // Sun / Star / Hot key disc + halo
+      // Sun disc + optical Mie corona
       if (spec.hasSun) {
         const du = wrapDu(u, sunU) * Math.sin(Math.max(0.15, phi));
         const dv = v - sunV;
         const ang = Math.hypot(du * 2, dv);
-        if (ang < spec.sunRadius * 4.5) {
-          const core = ang < spec.sunRadius ? 1 : Math.exp(-Math.pow((ang - spec.sunRadius) / (spec.sunRadius * 1.15), 2));
-          const boost = spec.sunIntensity * (ang < spec.sunRadius ? 1 : 0.28) * core;
+        if (ang < spec.sunRadius * 6.5) {
+          const inDisc = ang < spec.sunRadius;
+          const halo = Math.exp(-Math.pow(ang / (spec.sunRadius * 2.1), 1.6)) * 0.35;
+          const boost = spec.sunIntensity * (inDisc ? 1.0 : halo);
           r += spec.sunColor[0] * boost;
           g += spec.sunColor[1] * boost;
           b += spec.sunColor[2] * boost;
@@ -203,7 +256,7 @@ function acesToneMap(v: number): number {
 }
 
 /**
- * Draws tone-mapped HDRI onto an ImageData / Canvas element for preview or PNG download.
+ * Draws tone-mapped HDRI onto a Canvas element for preview or PNG download.
  */
 export function renderToneMappedCanvas(
   floatRgba: Float32Array,
@@ -229,6 +282,60 @@ export function renderToneMappedCanvas(
   return canvas;
 }
 
+/**
+ * Renders a crisp specular Metallic Chrome Light-Probe Sphere canvas directly from Float32 equirectangular radiance.
+ */
+export function renderChromeSphereCanvas(
+  floatRgba: Float32Array,
+  eqW: number,
+  eqH: number,
+  size: number,
+  exposureEV = 0
+): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(size, size);
+  const exp = Math.pow(2, exposureEV);
+
+  for (let y = 0; y < size; y++) {
+    const ny = 1 - ((y + 0.5) / size) * 2;
+    for (let x = 0; x < size; x++) {
+      const nx = ((x + 0.5) / size) * 2 - 1;
+      const r2 = nx * nx + ny * ny;
+      const o = (y * size + x) * 4;
+      if (r2 > 1) {
+        img.data[o] = 0;
+        img.data[o + 1] = 0;
+        img.data[o + 2] = 0;
+        img.data[o + 3] = 0;
+        continue;
+      }
+      const nz = Math.sqrt(Math.max(0, 1 - r2));
+      // Reflect view vector V = (0, 0, 1) around normal N = (nx, ny, nz): R = 2(N.V)N - V
+      const rx = 2 * nz * nx;
+      const ry = 2 * nz * ny;
+      const rz = 2 * nz * nz - 1;
+
+      const u = fract(Math.atan2(rz, rx) / (Math.PI * 2) + 0.5);
+      const v = Math.acos(Math.max(-1, Math.min(1, ry))) / Math.PI;
+      const px = Math.min(eqW - 1, Math.max(0, Math.floor(u * eqW)));
+      const py = Math.min(eqH - 1, Math.max(0, Math.floor(v * eqH)));
+      const srcO = (py * eqW + px) * 4;
+
+      // Subtle Fresnel metallic rim sheen
+      const fresnel = 0.88 + 0.12 * Math.pow(1 - nz, 3);
+      img.data[o] = Math.round(acesToneMap(floatRgba[srcO] * exp * fresnel) * 255);
+      img.data[o + 1] = Math.round(acesToneMap(floatRgba[srcO + 1] * exp * fresnel) * 255);
+      img.data[o + 2] = Math.round(acesToneMap(floatRgba[srcO + 2] * exp * fresnel) * 255);
+      img.data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
+
 function floatToRgbe(r: number, g: number, b: number): [number, number, number, number] {
   const v = Math.max(r, g, b);
   if (v < 1e-32) return [0, 0, 0, 0];
@@ -246,7 +353,6 @@ function writeRleChannel(channelBytes: Uint8Array, out: number[]) {
   const len = channelBytes.length;
   let i = 0;
   while (i < len) {
-    // Emit non-repeating runs up to 128 bytes
     const chunk = Math.min(128, len - i);
     out.push(chunk);
     for (let k = 0; k < chunk; k++) {
@@ -256,9 +362,6 @@ function writeRleChannel(channelBytes: Uint8Array, out: number[]) {
   }
 }
 
-/**
- * Encodes Float32 RGBA data into a standard Radiance 32-bit RGBE (.hdr) file.
- */
 export function encodeRadianceHdr(floatRgba: Float32Array, width: number, height: number): Uint8Array {
   const headerStr = `#?RADIANCE\n# Generated by HDRI Studio (hdri.codelove.in)\nFORMAT=32-bit_rle_rgbe\n\n-Y ${height} +X ${width}\n`;
   const headerBytes = new TextEncoder().encode(headerStr);
@@ -270,7 +373,6 @@ export function encodeRadianceHdr(floatRgba: Float32Array, width: number, height
   const eLine = new Uint8Array(width);
 
   for (let y = 0; y < height; y++) {
-    // New-style RLE header signature per scanline
     body.push(2, 2, (width >> 8) & 0xff, width & 0xff);
     for (let x = 0; x < width; x++) {
       const off = (y * width + x) * 4;
@@ -312,9 +414,6 @@ function sampleEquiBilinear(
   return [floatRgba[off], floatRgba[off + 1], floatRgba[off + 2]];
 }
 
-/**
- * Generates a 6-face cubemap ZIP (px, nx, py, ny, pz, nz PNGs + metadata JSON).
- */
 export async function exportCubemapZip(
   floatRgba: Float32Array,
   eqW: number,
