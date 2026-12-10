@@ -22,7 +22,7 @@ export const OG_IMAGE = {
   alt: "HDRI Studio by CodeLove: 640+ Free CC0 3D HDRI Skies & Custom Studio Light Rig",
 } as const;
 
-export const GA_ID: string = "";
+export const GA_ID: string = "G-TWTN1LVP4L";
 
 export const NAV_LINKS = [
   { label: "HDRI Skies", href: "/" },
