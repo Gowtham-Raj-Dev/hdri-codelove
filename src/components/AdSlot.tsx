@@ -32,9 +32,9 @@ export function AdSlot({
   return (
     <aside
       aria-label="Advertisement"
-      className={`my-6 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-3 text-center ${className}`}
+      className={`my-6 overflow-hidden rounded-2xl border border-line bg-surface/40 p-3 text-center ${className}`}
     >
-      <span className="mb-1 block font-mono text-[9.5px] uppercase tracking-widest text-zinc-500">
+      <span className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-subtle">
         Advertisement
       </span>
       <ins

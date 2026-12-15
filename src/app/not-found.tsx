@@ -18,7 +18,7 @@ export default function NotFound() {
       }}
     >
       <div style={{ maxWidth: 460 }}>
-        <p style={{ fontSize: 64, fontWeight: 800, lineHeight: 1, margin: "0 0 12px", color: "#f59e0b" }}>
+        <p style={{ fontSize: 64, fontWeight: 800, lineHeight: 1, margin: "0 0 12px", color: "#fbbf24" }}>
           404
         </p>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: "0 0 10px" }}>

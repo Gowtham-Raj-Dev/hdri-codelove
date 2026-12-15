@@ -9,14 +9,14 @@ import { ADSENSE_CLIENT } from "@/lib/adsense";
 import { asset } from "@/lib/asset";
 import { siteJsonLd } from "@/lib/seo";
 import { GA_ID, OG_IMAGE, SITE } from "@/lib/site";
-import { JetBrains_Mono, Manrope, Sora } from "next/font/google";
+import { Figtree, IBM_Plex_Mono, Outfit } from "next/font/google";
 import { ADMAVEN_SCRIPT } from "@/lib/admaven";
 
-const fontBody = Manrope({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const fontDisplay = Sora({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"], display: "swap" });
-const fontCode = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
+const fontBody = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const fontDisplay = Outfit({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"], display: "swap" });
+const fontCode = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-code", weight: ["400", "500", "600"], display: "swap" });
 
-export const viewport: Viewport = { themeColor: "#09090b" };
+export const viewport: Viewport = { themeColor: "#07070b" };
 
 const TITLE = "640+ Free CC0 HDRI Skies & 3D Light Studio | HDRI Studio";
 
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* AdMaven Pop + Floater: switch on or off in src/lib/admaven.ts */}
         {ADMAVEN_SCRIPT ? <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ADMAVEN_SCRIPT }} /> : null}
       </head>
-      <body className="flex min-h-screen flex-col bg-zinc-950 text-zinc-50">
+      <body className="flex min-h-screen flex-col text-fg">
         <JsonLd data={siteJsonLd()} />
         <Script src="https://admin.codelove.in/t.js" strategy="afterInteractive" />
         {ADSENSE_CLIENT && <AdSenseScript client={ADSENSE_CLIENT} />}

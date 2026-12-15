@@ -1,89 +1,157 @@
 @import "tailwindcss";
 
+/* Font tokens map to the next/font variables set in layout.tsx (Outfit / Figtree / IBM Plex Mono). */
 @theme inline {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-heading: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* Same dark system as models.codelove.in; accent is amber -> coral. */
+@theme {
+  --color-bg: #07070b;
+  --color-surface: #0d0d13;
+  --color-elevated: #14141c;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+  --color-fg: #ededf3;
+  --color-muted: #a0a0b2;
+  --color-subtle: #6e6e80;
+  --color-accent: #fbbf24;
+  --color-accent-2: #fb7185;
+  --color-ok: #4ade80;
+
+  /* Older zinc classes (viewport dock, selects) pick up the same cool neutrals. */
+  --color-zinc-950: #07070b;
+  --color-zinc-900: #0d0d13;
+  --color-zinc-800: #1c1c26;
+  --color-zinc-700: #2c2c38;
+}
+
 :root {
-  --bg: #09090b;
-  --surface: #111216;
-  --ink: #fafafa;
-  --muted: #a1a1aa;
-  --accent: #f59e0b;
-  --border: #27272a;
   color-scheme: dark;
 }
 
 html {
+  background: var(--color-bg);
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
 }
 
-html,
+/* Transparent body: the page colour sits on <html>, so the fixed aurora below shows through. */
 body {
-  background-color: var(--bg);
-  color: var(--ink);
+  background: transparent;
+  color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
-body {
-  overflow-x: clip;
+/* Soft amber / coral aurora behind the whole site. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 36rem at 12% -8%, rgb(251 191 36 / 0.13), transparent 60%),
+    radial-gradient(48rem 30rem at 92% 4%, rgb(251 113 133 / 0.12), transparent 60%),
+    radial-gradient(50rem 40rem at 50% 110%, rgb(251 146 60 / 0.07), transparent 60%);
 }
 
 @layer base {
   h1,
   h2,
   h3 {
-    font-family: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
   }
 
-  h1 {
-    text-wrap-style: balance;
-    line-height: 1.08;
-  }
-
+  h1,
   h2 {
-    text-wrap-style: balance;
+    text-wrap: balance;
   }
 
   p {
-    text-wrap-style: pretty;
+    text-wrap: pretty;
+  }
+
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  canvas {
+    cursor: grab;
+  }
+
+  canvas:active {
+    cursor: grabbing;
   }
 }
+
 ::selection {
-  background: rgba(251, 191, 36, 0.35);
+  background: rgb(251 113 133 / 0.35);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid #fbbf24;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+@utility glass {
+  background: rgb(255 255 255 / 0.035);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, #fde68a 0%, #fbbf24 35%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-accent-gradient {
+  background: linear-gradient(100deg, #fbbf24 0%, #fb7185 100%);
+}
+
+@utility grid-fade {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Thin dark scrollbars for horizontal chip rows */
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: #3f3f46 transparent;
+  scrollbar-color: #2c2c38 transparent;
 }
 .scroll-thin::-webkit-scrollbar {
   height: 4px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: #2c2c38;
   border-radius: 9999px;
-}
-
-/* Subtle grain/grid backdrop for hero */
-.stage-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at top, #000 20%, transparent 70%);
 }

@@ -95,22 +95,22 @@ export function CustomHdriBuilder() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="max-w-2xl">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-400">
+    <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">
+      <div className="max-w-2xl space-y-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
           Interactive 32-Bit Light Rig Studio
-        </span>
-        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-zinc-50 sm:text-4xl">
-          Custom HDRI Softbox &amp; Sky Composer
+        </p>
+        <h1 className="text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl">
+          Custom HDRI Softbox &amp; Sky <span className="text-gradient">Composer</span>
         </h1>
-        <p className="mt-2 text-sm text-zinc-400">
-          Place virtual softboxes, hair rim tubes, beauty rings, and horizon suns in 360° equirectangular space, inspect live reflections, and export valid `.HDR` files.
+        <p className="text-base leading-relaxed text-muted sm:text-lg">
+          Place virtual softboxes, hair rim tubes, beauty rings, and horizon suns in 360° equirectangular space, inspect live reflections, and export valid .HDR files.
         </p>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
+      <div className="mt-10 grid gap-6 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
+          <div className="rounded-2xl border border-line bg-surface/70 p-4 sm:p-5">
             <div className="grid grid-cols-2 gap-3">
               <CustomSelect
                 label="Environment Base"
@@ -127,10 +127,10 @@ export function CustomHdriBuilder() {
                 <button
                   type="button"
                   onClick={() => setHasSun((s) => !s)}
-                  className={`h-10 rounded-xl border px-3 text-xs font-bold transition ${
+                  className={`h-11 rounded-full border px-4 text-[13px] font-semibold transition ${
                     hasSun
-                      ? "border-amber-400 bg-amber-400 text-zinc-950"
-                      : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-amber-400/50"
+                      ? "border-transparent bg-fg text-bg"
+                      : "border-line bg-bg/70 text-muted hover:border-line-strong hover:text-fg"
                   }`}
                 >
                   {hasSun ? "Sun Disc: ON" : "Add Solar Disc"}
@@ -139,16 +139,16 @@ export function CustomHdriBuilder() {
             </div>
 
             {hasSun && (
-              <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+              <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl border border-line bg-bg/60 p-3">
                 <div>
-                  <div className="flex justify-between font-mono text-[10px] text-zinc-400">
+                  <div className="flex justify-between font-mono text-[10px] text-subtle">
                     <span>Sun Azimuth</span>
                     <span>{Math.round(sunU * 360)}°</span>
                   </div>
                   <input type="range" min={0} max={1} step={0.02} value={sunU} onChange={(e) => setSunU(Number(e.target.value))} className="mt-1.5 w-full accent-amber-400" />
                 </div>
                 <div>
-                  <div className="flex justify-between font-mono text-[10px] text-zinc-400">
+                  <div className="flex justify-between font-mono text-[10px] text-subtle">
                     <span>Sun Height</span>
                     <span>{Math.round((0.5 - sunV) * 180)}°</span>
                   </div>
@@ -158,14 +158,14 @@ export function CustomHdriBuilder() {
             )}
 
             <div className="mt-4 flex items-center justify-between">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-subtle">
                 Studio Light Panels ({lights.length}/5)
               </span>
               <button
                 type="button"
                 disabled={lights.length >= 5}
                 onClick={addLight}
-                className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-xs font-bold text-zinc-950 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-full bg-fg px-3 py-1.5 text-xs font-semibold text-bg disabled:opacity-40"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Light
@@ -174,13 +174,13 @@ export function CustomHdriBuilder() {
 
             <div className="mt-3 space-y-2.5">
               {lights.map((l, idx) => (
-                <div key={l.id} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                <div key={l.id} className="rounded-xl border border-line bg-bg/60 p-3">
                   <div className="flex items-center justify-between gap-2 pb-2">
-                    <span className="font-mono text-[11px] font-bold text-amber-400">LIGHT #{idx + 1}</span>
+                    <span className="font-mono text-[11px] font-semibold text-accent">LIGHT #{idx + 1}</span>
                     <button
                       type="button"
                       onClick={() => setLights((prev) => prev.filter((x) => x.id !== l.id))}
-                      className="text-zinc-500 hover:text-rose-400"
+                      className="grid h-8 w-8 place-items-center rounded-full text-subtle hover:text-rose-400"
                       aria-label="Remove light"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -216,7 +216,7 @@ export function CustomHdriBuilder() {
 
                   <div className="mt-2.5 grid grid-cols-3 gap-2">
                     <div>
-                      <span className="font-mono text-[10px] text-zinc-400">Pan {Math.round(l.u * 360)}°</span>
+                      <span className="font-mono text-[10px] text-subtle">Pan {Math.round(l.u * 360)}°</span>
                       <input
                         type="range"
                         min={0}
@@ -227,11 +227,11 @@ export function CustomHdriBuilder() {
                           const u = Number(e.target.value);
                           setLights((prev) => prev.map((x) => (x.id === l.id ? { ...x, u } : x)));
                         }}
-                        className="w-full accent-sky-400"
+                        className="w-full accent-rose-400"
                       />
                     </div>
                     <div>
-                      <span className="font-mono text-[10px] text-zinc-400">Tilt {Math.round(l.v * 100)}%</span>
+                      <span className="font-mono text-[10px] text-subtle">Tilt {Math.round(l.v * 100)}%</span>
                       <input
                         type="range"
                         min={0.08}
@@ -242,11 +242,11 @@ export function CustomHdriBuilder() {
                           const v = Number(e.target.value);
                           setLights((prev) => prev.map((x) => (x.id === l.id ? { ...x, v } : x)));
                         }}
-                        className="w-full accent-sky-400"
+                        className="w-full accent-rose-400"
                       />
                     </div>
                     <div>
-                      <span className="font-mono text-[10px] text-zinc-400">EV {l.intensity}</span>
+                      <span className="font-mono text-[10px] text-subtle">EV {l.intensity}</span>
                       <input
                         type="range"
                         min={2}
@@ -266,15 +266,15 @@ export function CustomHdriBuilder() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+          <div className="rounded-2xl border border-line bg-surface/70 p-4">
+            <span className="text-[11px] font-medium text-subtle">
               Live 2:1 Equirectangular Map
             </span>
-            <canvas ref={mapCanvasRef} className="mt-2 h-28 w-full rounded-xl border border-zinc-800 object-cover" />
+            <canvas ref={mapCanvasRef} className="mt-2 aspect-[2/1] w-full rounded-xl border border-line object-cover" />
           </div>
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <HdriViewport3D spec={spec} />
         </div>
       </div>

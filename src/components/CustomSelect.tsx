@@ -48,7 +48,7 @@ export function CustomSelect({
   return (
     <div ref={rootRef} className={`relative inline-flex flex-col ${className}`}>
       {label && (
-        <label htmlFor={btnId} className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+        <label htmlFor={btnId} className="mb-1.5 text-[11px] font-medium text-subtle">
           {label}
         </label>
       )}
@@ -58,17 +58,17 @@ export function CustomSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 text-left text-xs font-semibold text-zinc-100 transition hover:border-amber-400/60 focus:border-amber-400 focus:outline-none"
+        className="inline-flex h-11 w-full items-center justify-between gap-2 rounded-full border border-line bg-bg/70 px-4 text-left text-[13px] font-medium text-fg transition hover:border-line-strong focus:border-accent/60 focus:outline-none"
       >
         <span className="truncate">{active?.label ?? value}</span>
-        <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform ${open ? "rotate-180 text-amber-400" : ""}`} />
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-subtle transition-transform ${open ? "rotate-180 text-fg" : ""}`} />
       </button>
 
       {open && (
         <div
           role="listbox"
           aria-labelledby={btnId}
-          className={`absolute left-0 z-50 min-w-[200px] w-full max-h-64 overflow-y-auto rounded-xl border border-zinc-700 bg-zinc-900 p-1.5 shadow-2xl shadow-black/70 ${
+          className={`absolute left-0 z-50 min-w-[200px] w-full max-h-64 overflow-y-auto rounded-xl border border-line-strong bg-elevated p-1.5 shadow-2xl shadow-black/60 ${
             placement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"
           }`}
         >
@@ -84,18 +84,18 @@ export function CustomSelect({
                   onChange(opt.value);
                   setOpen(false);
                 }}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition ${
-                  selected ? "bg-amber-400 font-bold text-zinc-950" : "font-medium text-zinc-200 hover:bg-zinc-800 hover:text-white"
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${
+                  selected ? "bg-white/[0.08] font-semibold text-fg" : "font-medium text-muted hover:bg-white/[0.05] hover:text-fg"
                 }`}
               >
                 <span className="truncate">{opt.label}</span>
                 <span className="flex items-center gap-1.5 shrink-0">
                   {opt.meta && (
-                    <span className={`font-mono text-[10px] ${selected ? "text-zinc-900" : "text-zinc-400"}`}>
+                    <span className={`font-mono text-[10px] ${selected ? "text-muted" : "text-subtle"}`}>
                       {opt.meta}
                     </span>
                   )}
-                  {selected && <Check className="h-3.5 w-3.5" />}
+                  {selected && <Check className="h-3.5 w-3.5 text-accent" />}
                 </span>
               </button>
             );

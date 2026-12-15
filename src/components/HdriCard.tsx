@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import {
   renderChromeSphereCanvas,
   renderEquirectangularFloat,
@@ -14,6 +13,7 @@ export type HdriCardView = "split" | "sphere" | "panorama";
 
 const CARD_CACHE = new Map<string, { pano: string; sphere: string }>();
 
+/** Library card: the environment itself fills the card; the chrome probe ball is a small secondary inset. */
 export function HdriCard({
   spec,
   view = "split",
@@ -41,20 +41,20 @@ export function HdriCard({
             setMedia(cached);
             return;
           }
-          const eqW = 128;
-          const eqH = 64;
+          const eqW = 224;
+          const eqH = 112;
           const floats = renderEquirectangularFloat(spec, eqW, eqH);
           const panoCanvas = renderToneMappedCanvas(floats, eqW, eqH, 0);
-          const sphereCanvas = renderChromeSphereCanvas(floats, eqW, eqH, 92, 0);
+          const sphereCanvas = renderChromeSphereCanvas(floats, eqW, eqH, 96, 0);
           const entry = {
-            pano: panoCanvas.toDataURL("image/jpeg", 0.9),
+            pano: panoCanvas.toDataURL("image/jpeg", 0.88),
             sphere: sphereCanvas.toDataURL("image/png"),
           };
           CARD_CACHE.set(spec.slug, entry);
           setMedia(entry);
         });
       },
-      { rootMargin: "160px" }
+      { rootMargin: "200px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -64,60 +64,56 @@ export function HdriCard({
     <Link
       ref={cardRef}
       href={`/hdri/${spec.slug}/`}
-      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/60 transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/60 hover:bg-zinc-900 hover:shadow-xl hover:shadow-black/40"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-line-strong"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-950">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-elevated">
         {!media ? (
-          <div className="h-full w-full animate-pulse bg-zinc-900" />
+          <div className="h-full w-full animate-pulse bg-elevated" />
         ) : view === "sphere" ? (
-          <div className="grid h-full w-full place-items-center bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.06),_#09090b_70%)] p-2">
+          <div className="relative grid h-full w-full place-items-center">
+            {/* blurred environment behind the probe keeps the card colourful */}
+            <img src={media.pano} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-md" />
             <img
               src={media.sphere}
               alt={`${spec.name} chrome light probe`}
-              className="h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.85)] transition duration-500 group-hover:scale-110 sm:h-28 sm:w-28"
+              className="relative h-[72%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)] transition duration-500 group-hover:scale-105"
             />
           </div>
         ) : view === "panorama" ? (
           <img
             src={media.pano}
             alt={`${spec.name} equirectangular panorama`}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="h-full w-full object-contain"
           />
         ) : (
           <>
             <img
               src={media.pano}
-              alt={`${spec.name} equirectangular preview`}
-              className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+              alt={`${spec.name} HDRI environment preview`}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-black/55" />
             <img
               src={media.sphere}
               alt=""
               aria-hidden="true"
-              className="absolute bottom-2.5 right-2.5 h-12 w-12 drop-shadow-[0_6px_12px_rgba(0,0,0,0.9)] transition duration-300 group-hover:scale-110 sm:h-14 sm:w-14"
+              className="absolute bottom-2 right-2 h-10 w-10 rounded-full ring-1 ring-white/20 drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] sm:h-11 sm:w-11"
             />
           </>
         )}
 
         <div className="absolute left-2 top-2 flex gap-1">
-          <span className="rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300 backdrop-blur-sm">
+          <span className="rounded-md bg-black/55 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-sm">
             {spec.evRange} EV
           </span>
-          <span className="hidden rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sky-300 backdrop-blur-sm min-[420px]:inline">
+          <span className="hidden rounded-md bg-black/55 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white/80 backdrop-blur-sm min-[420px]:inline">
             {spec.kelvin}K
           </span>
         </div>
       </div>
 
       <div className="px-3 pb-3 pt-2.5 sm:px-3.5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="truncate text-[13px] font-semibold text-zinc-100 group-hover:text-amber-300 sm:text-sm">
-            {spec.name}
-          </h3>
-          <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-600 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-400" />
-        </div>
-        <p className="mt-1 truncate text-[11px] text-zinc-500">
+        <h3 className="truncate font-sans text-[13px] font-semibold tracking-normal text-fg sm:text-sm">{spec.name}</h3>
+        <p className="mt-0.5 truncate text-xs text-subtle">
           {spec.categoryLabel} · {spec.contrastLabel}
         </p>
       </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 export function SimplePage({
   eyebrow,
@@ -12,19 +13,19 @@ export function SimplePage({
   sections: { heading: string; body: string }[];
 }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <Link href="/" className="font-mono text-xs font-semibold text-amber-400 hover:underline">
-        &lt;- Back to HDRI Studio
+    <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
+      <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-fg">
+        <ArrowLeft className="h-4 w-4" /> Back to HDRI Studio
       </Link>
-      <p className="mt-5 font-mono text-[11px] font-bold uppercase tracking-widest text-zinc-500">{eyebrow}</p>
-      <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-zinc-50 sm:text-4xl">{title}</h1>
-      <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">{intro}</p>
+      <p className="mt-8 text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
+      <h1 className="mt-3 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">{title}</h1>
+      <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">{intro}</p>
 
-      <div className="mt-8 space-y-6">
+      <div className="mt-10 space-y-4">
         {sections.map((s) => (
-          <section key={s.heading} className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-            <h2 className="text-base font-bold text-zinc-100">{s.heading}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{s.body}</p>
+          <section key={s.heading} className="rounded-2xl border border-line bg-surface/60 p-6">
+            <h2 className="text-lg font-semibold">{s.heading}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">{s.body}</p>
           </section>
         ))}
       </div>

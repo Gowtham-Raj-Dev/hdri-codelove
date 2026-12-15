@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HdriDetailStudio } from "@/components/HdriDetailStudio";
 import { JsonLd } from "@/components/JsonLd";
-import { getHdriBySlug, HDRI_CATALOG } from "@/lib/hdri/catalog";
+import { getHdriBySlug, HDRI_CATALOG, HDRI_MIXED } from "@/lib/hdri/catalog";
 import { hdriJsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
@@ -28,7 +28,8 @@ export default async function HdriDetailPage({ params }: { params: Promise<{ slu
   const spec = getHdriBySlug(slug);
   if (!spec) notFound();
 
-  const related = HDRI_CATALOG.filter((h) => h.category === spec.category && h.slug !== spec.slug).slice(0, 8);
+  // Mixed order: neighbours are different rigs and moods, not eight takes of the same rig.
+  const related = HDRI_MIXED.filter((h) => h.category === spec.category && h.slug !== spec.slug).slice(0, 8);
 
   return (
     <>

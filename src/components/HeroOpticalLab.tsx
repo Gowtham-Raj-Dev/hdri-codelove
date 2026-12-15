@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Sliders, Sparkles } from "lucide-react";
-import { HDRI_CATALOG } from "@/lib/hdri/catalog";
+import { ArrowRight, Check, Sliders } from "lucide-react";
+import { HDRI_CATALOG, HDRI_CATEGORIES } from "@/lib/hdri/catalog";
+import { HdriPano } from "./HdriPano";
 import { HdriViewport3D } from "./HdriViewport3D";
+import { button } from "./ui";
 
 const STAGE_PRESET_SLUGS = [
   "sunset-dusk-amber-horizon-clean",
-  "studio-softbox-octabox-key-clean",
   "neon-night-cyberpunk-rain-crisp",
-  "clear-sky-mediterranean-noon-bright",
-  "architectural-north-loft-window-clean",
+  "clear-sky-island-lagoon-bright",
+  "studio-softbox-dual-strip-rim-warm",
+  "architectural-glass-conservatory-clean",
   "chromatic-prism-sweep-clean",
 ];
 
@@ -25,67 +27,76 @@ export function HeroOpticalLab({ totalCount }: { totalCount: number }) {
   const current = presets[idx] ?? presets[0];
 
   return (
-    <section className="relative overflow-hidden border-b border-zinc-800/80 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,_rgba(245,158,11,0.16),_transparent_60%),#09090b]">
-      <div aria-hidden="true" className="stage-grid pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14">
-        {/* Centered Cinema Stage Headline Strip */}
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/[0.08] px-3.5 py-1.5 text-[11px] font-semibold text-amber-300 sm:text-xs">
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span>CC0 Public Domain · {totalCount} 32-bit radiance maps</span>
-          </div>
+    <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:pt-14">
+      <div className="relative z-10 min-w-0 space-y-6 sm:space-y-7">
+        <a
+          href="#explorer"
+          className="glass inline-flex max-w-full items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs text-muted transition-colors hover:text-fg"
+        >
+          <span className="shrink-0 rounded-full bg-emerald-400/15 px-2 py-0.5 font-semibold text-emerald-300">CC0 free</span>
+          <span className="truncate">
+            {totalCount} HDRIs · {HDRI_CATEGORIES.length} categories · 32-bit .HDR
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+        </a>
 
-          <h1 className="mt-5 text-[2rem] font-bold text-zinc-50 sm:text-5xl lg:text-[3.5rem]">
-            Photorealistic{" "}
-            <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">
-              HDRI skies
-            </span>{" "}
-            &amp; a live WebGL light stage
-          </h1>
+        <h1 className="text-[2.6rem] font-semibold leading-[1.04] tracking-tight sm:text-6xl lg:text-[4.1rem]">
+          Photorealistic HDRI skies &amp; a live <span className="text-gradient">WebGL light stage.</span>
+        </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Test reflections on calibrated chrome, glass &amp; clearcoat probes, or drop in your own <code className="rounded bg-zinc-800/80 px-1 py-0.5 font-mono text-[0.85em] text-zinc-200">.glb</code> mesh. Scrub sun angle and exposure, then export <code className="rounded bg-zinc-800/80 px-1 py-0.5 font-mono text-[0.85em] text-zinc-200">.hdr</code>, 4K PNG or cubemap ZIPs.
-          </p>
+        <p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+          Test reflections on chrome, glass and clearcoat probes, or drop in your own .glb mesh. Scrub the sun angle and
+          exposure, then export .hdr, 4K PNG or cubemap ZIPs, all free and right in your browser.
+        </p>
 
-          <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center">
-            <a
-              href="#explorer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-zinc-950 shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:bg-amber-300"
-            >
-              Explore {totalCount} environments
-              <ArrowRight className="h-4 w-4" />
-            </a>
-            <Link
-              href="/studio/"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-900/80 px-6 py-3 text-sm font-semibold text-zinc-100 transition hover:-translate-y-0.5 hover:border-zinc-500"
-            >
-              <Sliders className="h-4 w-4 text-sky-400" />
-              Build a custom rig
-            </Link>
-          </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <a href="#explorer" className={button.primary}>
+            Explore {totalCount} environments <ArrowRight className="h-4 w-4" />
+          </a>
+          <Link href="/studio/" className={button.secondary}>
+            <Sliders className="h-4 w-4" /> Build a custom rig
+          </Link>
         </div>
 
-        {/* Switcher Ribbon Above Full-Width Cinema Stage */}
-        <div className="scroll-thin -mx-4 mt-10 flex items-center gap-1.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:justify-center sm:px-0">
-          {presets.map((p, i) => (
-            <button
-              key={p.slug}
-              type="button"
-              onClick={() => setIdx(i)}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
-                i === idx
-                  ? "bg-amber-400 text-zinc-950 shadow-lg shadow-amber-500/20"
-                  : "border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-600 hover:text-white"
-              }`}
-            >
-              {p.name}
-            </button>
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-2 text-sm text-muted sm:flex sm:flex-wrap">
+          {["32-bit .HDR", "Blender · UE5 · Three.js", "Commercial use", "No sign-up"].map((t) => (
+            <li key={t} className="flex items-center gap-1.5">
+              <Check className="h-4 w-4 shrink-0 text-emerald-400" /> {t}
+            </li>
           ))}
-        </div>
-
-        {/* Full-Width Cinema Stage Viewport */}
-        {current && <HdriViewport3D spec={current} cinemaStage />}
+        </ul>
       </div>
-    </section>
+
+      <div className="min-w-0">
+        {current && <HdriViewport3D spec={current} cinemaStage />}
+
+        {/* Environment picker: real previews of each stage preset */}
+        <div className="mt-3 flex items-center gap-3">
+          <div className="scroll-thin flex flex-1 gap-2 overflow-x-auto pb-1" role="group" aria-label="Choose a stage environment">
+            {presets.map((p, i) => (
+              <button
+                key={p.slug}
+                type="button"
+                onClick={() => setIdx(i)}
+                aria-pressed={i === idx}
+                title={p.name}
+                className={`relative h-11 w-[4.5rem] shrink-0 overflow-hidden rounded-lg border-2 transition sm:h-12 sm:w-20 ${
+                  i === idx ? "border-fg" : "border-transparent opacity-70 hover:opacity-100"
+                }`}
+              >
+                <HdriPano spec={p} width={160} className="h-full w-full" />
+                <span className="sr-only">{p.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-2 text-sm text-muted">
+          <Link href={`/hdri/${current.slug}/`} className="font-medium text-fg hover:underline">
+            {current.name}
+          </Link>{" "}
+          <span className="text-subtle">· {current.categoryLabel}</span>
+        </p>
+      </div>
+    </div>
   );
 }

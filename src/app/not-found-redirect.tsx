@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-export function NotFoundRedirect({ accent = "#f59e0b" }: { accent?: string }) {
+export function NotFoundRedirect({ accent = "#fb7185" }: { accent?: string }) {
   const router = useRouter();
   const [left, setLeft] = useState(3);
 
