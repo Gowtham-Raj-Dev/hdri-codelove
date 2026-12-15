@@ -340,7 +340,7 @@ export function HdriViewport3D({
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="relative bg-black">
-        <div ref={hostRef} className={cinemaStage ? "h-72 w-full sm:h-[400px]" : "h-72 w-full sm:h-96"} />
+        <div ref={hostRef} className={cinemaStage ? "h-80 w-full sm:h-[460px] lg:h-[520px]" : "h-72 w-full sm:h-96"} />
 
         {/* Telemetry HUD Top Left */}
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">

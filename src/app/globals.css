@@ -143,6 +143,38 @@ body::before {
   }
 }
 
+/* Cinematic hero: the 2:1 panorama strip (two copies side by side) pans slowly and loops seamlessly. */
+@keyframes hero-pan {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+.hero-pan {
+  animation:
+    hero-pan 180s linear infinite,
+    hero-fade 0.9s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-pan {
+    animation: hero-fade 0.9s ease-out both;
+  }
+}
+
+/* Film-strip sprocket holes above and below the backdrop picker */
+.film-strip {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.22) 1.6px, transparent 2.2px),
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.22) 1.6px, transparent 2.2px);
+  background-size: 16px 8px, 16px 8px;
+  background-position: 0 2px, 0 calc(100% - 2px);
+  background-repeat: repeat-x;
+}
+
 /* Thin dark scrollbars for horizontal chip rows */
 .scroll-thin {
   scrollbar-width: thin;

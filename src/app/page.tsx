@@ -42,12 +42,12 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Hero + stats */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden="true" className="grid-fade pointer-events-none absolute inset-0 -z-10" />
-        <HeroOpticalLab totalCount={HDRI_CATALOG.length} />
+      {/* Full-bleed cinematic hero, then the live light stage */}
+      <HeroOpticalLab totalCount={HDRI_CATALOG.length} />
 
-        <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">
+      {/* Stats */}
+      <section>
+        <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20">
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-5">
             {stats.map((s, i) => (
               <div key={s.label} className={`bg-bg/90 px-5 py-4 sm:py-5 ${i === 0 ? "col-span-2 sm:col-span-1" : ""}`}>
