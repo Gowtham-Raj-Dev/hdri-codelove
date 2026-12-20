@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Download, Eye, ShieldCheck, Sun } from "lucide-react";
 import { AdSlot } from "@/components/AdSlot";
@@ -30,6 +31,9 @@ const FEATURES = [
     text: "No attribution, no sign-up and no limits. Use the HDRIs in client work, games, films and commercial products.",
   },
 ];
+
+// Self canonical for the home page (every other page sets its own).
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   const stats = [
